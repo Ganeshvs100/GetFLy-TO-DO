@@ -1,6 +1,13 @@
 import { useState, useEffect } from 'react';
-import { X } from 'lucide-react';
+import { X, Flag } from 'lucide-react';
 import { toDateInputValue } from '../utils/taskHelpers';
+import CustomSelect from './CustomSelect';
+
+const MODAL_PRIORITY_OPTIONS = [
+  { value: 'Low', label: 'Low Priority', dotColor: '#4f46e5' },
+  { value: 'Medium', label: 'Medium Priority', dotColor: '#d97706' },
+  { value: 'High', label: 'High Priority', dotColor: '#dc2626' },
+];
 
 const initialForm = {
   title: '',
@@ -100,20 +107,15 @@ export default function TaskModal({ isOpen, onClose, onSave, taskToEdit, saving 
             </div>
 
             <div className="form-group">
-              <label className="form-label" htmlFor="task-priority">
-                Priority
-              </label>
-              <select
-                id="task-priority"
-                name="priority"
-                className="form-control"
+              <label className="form-label">Priority</label>
+              <CustomSelect
+                ariaLabel="Task priority"
+                icon={Flag}
+                fullWidth
                 value={form.priority}
-                onChange={handleChange}
-              >
-                <option value="Low">Low</option>
-                <option value="Medium">Medium</option>
-                <option value="High">High</option>
-              </select>
+                options={MODAL_PRIORITY_OPTIONS}
+                onChange={(val) => setForm((prev) => ({ ...prev, priority: val }))}
+              />
             </div>
 
             <div className="form-row">

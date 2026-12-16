@@ -1,4 +1,4 @@
-import { Calendar, Clock, Pencil, Trash2, AlertTriangle } from 'lucide-react';
+import { Calendar, Clock, Pencil, Trash2, AlertTriangle, Check } from 'lucide-react';
 import { formatDueDate, isTaskOverdue } from '../utils/taskHelpers';
 
 const priorityBadgeClass = {
@@ -14,13 +14,16 @@ export default function TaskCard({ task, onToggleComplete, onEdit, onDelete }) {
   return (
     <div className={`task-card ${overdue ? 'overdue' : ''} ${isCompleted ? 'completed' : ''}`}>
       <div className="task-left">
-        <input
-          type="checkbox"
-          className="task-checkbox"
-          checked={isCompleted}
-          onChange={() => onToggleComplete(task)}
+        <button
+          type="button"
+          className={`task-check-btn ${isCompleted ? 'checked' : ''}`}
+          onClick={() => onToggleComplete(task)}
           aria-label={`Mark "${task.title}" as ${isCompleted ? 'pending' : 'completed'}`}
-        />
+          title={isCompleted ? 'Reopen task' : 'Mark as completed'}
+        >
+          {isCompleted && <Check size={14} strokeWidth={3} />}
+        </button>
+
         <div className="task-body">
           <div className="task-title-row">
             <span className="task-title">{task.title}</span>
@@ -67,7 +70,7 @@ export default function TaskCard({ task, onToggleComplete, onEdit, onDelete }) {
           title="Edit task"
           aria-label={`Edit "${task.title}"`}
         >
-          <Pencil size={16} />
+          <Pencil size={15} />
         </button>
         <button
           type="button"
@@ -76,7 +79,7 @@ export default function TaskCard({ task, onToggleComplete, onEdit, onDelete }) {
           title="Delete task"
           aria-label={`Delete "${task.title}"`}
         >
-          <Trash2 size={16} />
+          <Trash2 size={15} />
         </button>
       </div>
     </div>

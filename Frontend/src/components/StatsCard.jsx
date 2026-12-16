@@ -1,4 +1,12 @@
-export default function StatsCard({ label, value, icon: Icon, variant, active, onClick }) {
+export default function StatsCard({
+  label,
+  value,
+  caption,
+  icon: Icon,
+  variant,
+  active,
+  onClick,
+}) {
   return (
     <div
       className={`stat-card ${active ? 'active' : ''}`}
@@ -15,6 +23,7 @@ export default function StatsCard({ label, value, icon: Icon, variant, active, o
       <div>
         <div className="stat-label">{label}</div>
         <div className="stat-value">{value}</div>
+        {caption && <div className="stat-caption">{caption}</div>}
       </div>
       <div className={`stat-icon ${variant}`}>
         <Icon size={20} />

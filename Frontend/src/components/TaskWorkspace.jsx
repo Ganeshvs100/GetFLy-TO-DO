@@ -1,20 +1,50 @@
 import { useState } from 'react';
-import { Search, Plus, ClipboardList } from 'lucide-react';
+import {
+  Search,
+  Plus,
+  ClipboardList,
+  RotateCcw,
+  Flag,
+  ListFilter,
+  ArrowUpDown,
+} from 'lucide-react';
 import TaskCard from './TaskCard';
 import TaskModal from './TaskModal';
 import ConfirmModal from './ConfirmModal';
+import CustomSelect from './CustomSelect';
 import { useToast } from '../context/ToastContext';
 
+const PRIORITY_OPTIONS = [
+  { value: '', label: 'All Priorities' },
+  { value: 'High', label: 'High Priority', dotColor: '#dc2626' },
+  { value: 'Medium', label: 'Medium Priority', dotColor: '#d97706' },
+  { value: 'Low', label: 'Low Priority', dotColor: '#4f46e5' },
+];
+
+const STATUS_OPTIONS = [
+  { value: '', label: 'All Statuses' },
+  { value: 'Pending', label: 'Pending', dotColor: '#d97706' },
+  { value: 'Completed', label: 'Completed', dotColor: '#16a34a' },
+];
+
+const SORT_OPTIONS = [
+  { value: 'dueDateAsc', label: 'Due Date (Earliest)' },
+  { value: 'dueDateDesc', label: 'Due Date (Latest)' },
+  { value: 'priority', label: 'Priority (High to Low)' },
+  { value: 'newest', label: 'Recently Created' },
+];
+
 const FILTER_TABS = [
-  { key: 'all', label: 'All Tasks' },
-  { key: 'pending', label: 'Pending' },
-  { key: 'completed', label: 'Completed' },
-  { key: 'overdue', label: 'Overdue' },
-  { key: 'upcoming', label: 'Upcoming' },
+  { key: 'all', label: 'All Tasks', statKey: 'total' },
+  { key: 'pending', label: 'Pending', statKey: 'pending' },
+  { key: 'completed', label: 'Completed', statKey: 'completed' },
+  { key: 'overdue', label: 'Overdue', statKey: 'overdue' },
+  { key: 'upcoming', label: 'Upcoming', statKey: 'upcoming' },
 ];
 
 export default function TaskWorkspace({
   tasks,
+  stats,
   loading,
   query,
   setQuery,
@@ -34,6 +64,20 @@ export default function TaskWorkspace({
   const [taskToDelete, setTaskToDelete] = useState(null);
   const [deleting, setDeleting] = useState(false);
   const { showToast } = useToast();
+
+  const hasActiveFilters = Boolean(
+    query.search.trim() || query.priority || query.status || (showFilterTabs && query.filter !== 'all')
+  );
+
+  const clearFilters = () => {
+    setQuery((prev) => ({
+      ...prev,
+      search: '',
+      priority: '',
+      status: '',
+      ...(showFilterTabs ? { filter: 'all' } : {}),
+    }));
+  };
 
   const openCreateModal = () => {
     setEditingTask(null);
@@ -87,7 +131,10 @@ export default function TaskWorkspace({
                 className={`filter-tab ${query.filter === tab.key ? 'active' : ''}`}
                 onClick={() => setQuery((prev) => ({ ...prev, filter: tab.key }))}
               >
-                {tab.label}
+                <span>{tab.label}</span>
+                {stats && (
+                  <span className="filter-tab-count">{stats[tab.statKey] ?? 0}</span>
+                )}
               </button>
             ))}
           </div>
@@ -105,42 +152,31 @@ export default function TaskWorkspace({
             />
           </div>
 
-          <select
-            className="select-input"
-            aria-label="Filter by priority"
+          <CustomSelect
+            ariaLabel="Filter by priority"
+            icon={Flag}
             value={query.priority}
-            onChange={(e) => setQuery((prev) => ({ ...prev, priority: e.target.value }))}
-          >
-            <option value="">All Priorities</option>
-            <option value="High">High Priority</option>
-            <option value="Medium">Medium Priority</option>
-            <option value="Low">Low Priority</option>
-          </select>
+            options={PRIORITY_OPTIONS}
+            onChange={(val) => setQuery((prev) => ({ ...prev, priority: val }))}
+          />
 
           {showStatusFilter && (
-            <select
-              className="select-input"
-              aria-label="Filter by status"
+            <CustomSelect
+              ariaLabel="Filter by status"
+              icon={ListFilter}
               value={query.status}
-              onChange={(e) => setQuery((prev) => ({ ...prev, status: e.target.value }))}
-            >
-              <option value="">All Statuses</option>
-              <option value="Pending">Pending</option>
-              <option value="Completed">Completed</option>
-            </select>
+              options={STATUS_OPTIONS}
+              onChange={(val) => setQuery((prev) => ({ ...prev, status: val }))}
+            />
           )}
 
-          <select
-            className="select-input"
-            aria-label="Sort tasks"
+          <CustomSelect
+            ariaLabel="Sort tasks"
+            icon={ArrowUpDown}
             value={query.sort}
-            onChange={(e) => setQuery((prev) => ({ ...prev, sort: e.target.value }))}
-          >
-            <option value="dueDateAsc">Due Date (Earliest)</option>
-            <option value="dueDateDesc">Due Date (Latest)</option>
-            <option value="priority">Priority (High to Low)</option>
-            <option value="newest">Recently Created</option>
-          </select>
+            options={SORT_OPTIONS}
+            onChange={(val) => setQuery((prev) => ({ ...prev, sort: val }))}
+          />
 
           {allowCreate && (
             <button type="button" className="btn btn-primary" onClick={openCreateModal}>
@@ -158,20 +194,25 @@ export default function TaskWorkspace({
         </div>
       ) : tasks.length === 0 ? (
         <div className="state-card">
-          <ClipboardList size={42} color="#94a3b8" style={{ margin: '0 auto' }} />
+          <div className="empty-icon-ring">
+            <ClipboardList size={28} />
+          </div>
           <h3>{emptyTitle}</h3>
           <p>{emptyDescription}</p>
-          {allowCreate && (
-            <button
-              type="button"
-              className="btn btn-primary"
-              style={{ marginTop: 16 }}
-              onClick={openCreateModal}
-            >
-              <Plus size={18} />
-              <span>Create Your First Task</span>
-            </button>
-          )}
+          <div style={{ display: 'flex', gap: 10, justifyContent: 'center', marginTop: 18 }}>
+            {hasActiveFilters && (
+              <button type="button" className="btn btn-secondary" onClick={clearFilters}>
+                <RotateCcw size={16} />
+                <span>Clear Filters</span>
+              </button>
+            )}
+            {allowCreate && (
+              <button type="button" className="btn btn-primary" onClick={openCreateModal}>
+                <Plus size={18} />
+                <span>Create New Task</span>
+              </button>
+            )}
+          </div>
         </div>
       ) : (
         <div className="task-list">

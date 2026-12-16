@@ -29,6 +29,9 @@ export default function Dashboard() {
     setQuery((prev) => ({ ...prev, filter: filterKey }));
   };
 
+  const completionPercent =
+    stats.total > 0 ? Math.round((stats.completed / stats.total) * 100) : 0;
+
   return (
     <AppLayout title="Dashboard">
       <div className="welcome-header">
@@ -38,12 +41,25 @@ export default function Dashboard() {
             Here is an overview of your personal tasks and upcoming deadlines.
           </p>
         </div>
+
+        <div className="progress-pill-card">
+          <div className="progress-pill-header">
+            <span>Completion Rate</span>
+            <span>
+              {completionPercent}% ({stats.completed}/{stats.total})
+            </span>
+          </div>
+          <div className="progress-track">
+            <div className="progress-fill" style={{ width: `${completionPercent}%` }} />
+          </div>
+        </div>
       </div>
 
       <div className="stats-grid">
         <StatsCard
           label="Total Tasks"
           value={stats.total}
+          caption="All workspace items"
           icon={ListTodo}
           variant="total"
           active={query.filter === 'all'}
@@ -52,6 +68,7 @@ export default function Dashboard() {
         <StatsCard
           label="Pending"
           value={stats.pending}
+          caption="Awaiting action"
           icon={Clock}
           variant="pending"
           active={query.filter === 'pending'}
@@ -60,6 +77,7 @@ export default function Dashboard() {
         <StatsCard
           label="Completed"
           value={stats.completed}
+          caption="Finished tasks"
           icon={CheckCircle2}
           variant="completed"
           active={query.filter === 'completed'}
@@ -68,6 +86,7 @@ export default function Dashboard() {
         <StatsCard
           label="Overdue"
           value={stats.overdue}
+          caption="Past due date"
           icon={AlertTriangle}
           variant="overdue"
           active={query.filter === 'overdue'}
@@ -76,6 +95,7 @@ export default function Dashboard() {
         <StatsCard
           label="Upcoming"
           value={stats.upcoming}
+          caption="Scheduled ahead"
           icon={CalendarClock}
           variant="upcoming"
           active={query.filter === 'upcoming'}
@@ -85,6 +105,7 @@ export default function Dashboard() {
 
       <TaskWorkspace
         tasks={tasks}
+        stats={stats}
         loading={loading}
         query={query}
         setQuery={setQuery}

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
-import { CheckSquare, LogIn } from 'lucide-react';
+import { CheckSquare, LogIn, Eye, EyeOff, Mail, Lock } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 
@@ -10,6 +10,7 @@ export default function Login() {
   const navigate = useNavigate();
 
   const [form, setForm] = useState({ email: '', password: '' });
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
@@ -47,9 +48,9 @@ export default function Login() {
       <div className="auth-card">
         <div className="auth-header">
           <div className="auth-logo">
-            <CheckSquare size={24} />
+            <CheckSquare size={22} />
           </div>
-          <h1 className="auth-title">Welcome Back</h1>
+          <h1 className="auth-title">Welcome back</h1>
           <p className="auth-subtitle">Sign in to your GetFly To-Do workspace</p>
         </div>
 
@@ -60,38 +61,52 @@ export default function Login() {
             <label className="form-label" htmlFor="login-email">
               Email Address
             </label>
-            <input
-              id="login-email"
-              name="email"
-              type="email"
-              className="form-control"
-              placeholder="you@example.com"
-              value={form.email}
-              onChange={handleChange}
-              required
-            />
+            <div className="input-with-icon">
+              <Mail size={16} className="input-lead-icon" />
+              <input
+                id="login-email"
+                name="email"
+                type="email"
+                className="form-control"
+                placeholder="you@example.com"
+                value={form.email}
+                onChange={handleChange}
+                required
+              />
+            </div>
           </div>
 
           <div className="form-group">
             <label className="form-label" htmlFor="login-password">
               Password
             </label>
-            <input
-              id="login-password"
-              name="password"
-              type="password"
-              className="form-control"
-              placeholder="Enter your password"
-              value={form.password}
-              onChange={handleChange}
-              required
-            />
+            <div className="input-with-icon input-with-toggle">
+              <Lock size={16} className="input-lead-icon" />
+              <input
+                id="login-password"
+                name="password"
+                type={showPassword ? 'text' : 'password'}
+                className="form-control"
+                placeholder="Enter your password"
+                value={form.password}
+                onChange={handleChange}
+                required
+              />
+              <button
+                type="button"
+                className="password-toggle-btn"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+              >
+                {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+              </button>
+            </div>
           </div>
 
           <button
             type="submit"
             className="btn btn-primary"
-            style={{ width: '100%', marginTop: 6 }}
+            style={{ width: '100%', marginTop: 8, padding: '11px 18px' }}
             disabled={submitting}
           >
             <LogIn size={18} />
